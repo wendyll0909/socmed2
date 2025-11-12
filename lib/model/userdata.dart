@@ -1,7 +1,8 @@
 import 'userpost.dart';
 import 'friend.dart';
-import 'usercomment.dart';
+import 'usercomment.dart';  // Keep for legacy, but we'll use new Comment
 import 'account.dart';
+import 'comment.dart';  // Add this
 
 class UserData {
   final List<Userpost> userList = [
@@ -11,9 +12,10 @@ class UserData {
       time: "2 hrs ago",
       postcontent: "Had a great day at the beach!",
       posting: "assets/playjob.jpg",
-      numcomments: "24",
+      numcomments: "24",   // string, mutable later
       numshare: "5",
       isLiked: false,
+      comments: [],
     ),
     Userpost(
       userImg: "assets/person3.jpg",
@@ -24,6 +26,7 @@ class UserData {
       numcomments: "30",
       numshare: "20",
       isLiked: true,
+      comments: [],
     ),
     Userpost(
       userImg: "assets/person4.jpg",
@@ -34,12 +37,15 @@ class UserData {
       numcomments: "24",
       numshare: "5",
       isLiked: true,
+      comments: [],  // Empty
     ),
   ];
 
+  // ... rest unchanged (friendList, commentList, myUserAccount)}
+
   final List<Friend> friendList = [
     const Friend(img: "assets/person1.jpg", name: "Alice"),
-    const Friend(img: "assets/person2.jpg", name: "Charlie"),
+    const Friend(img: "assets/person2.jpg", name: "Wendyll"),
     const Friend(img: "assets/person3.jpg", name: "Diana"),
     const Friend(img: "assets/person5.jpg", name: "Ethan"),
     const Friend(img: "assets/person6.jpg", name: "Michael"),

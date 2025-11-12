@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../userdata.dart';
 import '../userpost.dart';
-import '../usercomment.dart';
+import '../comment.dart';  // New import
 
 class ProfileView extends StatefulWidget {
   final Userpost userPost;
@@ -13,9 +13,46 @@ class ProfileView extends StatefulWidget {
 
 class _ProfileViewState extends State<ProfileView> {
   final UserData userData = UserData();
+  final TextEditingController _commentController = TextEditingController();
 
   final _nameStyle = const TextStyle(fontSize: 18, fontWeight: FontWeight.bold);
   final _boldStyle = const TextStyle(fontWeight: FontWeight.bold, fontSize: 16);
+
+  // Hardcoded current user (extend with auth)
+  final String currentUserName = "Wendyll Erosido";
+  final String currentUserImg = "assets/person2.jpg";
+
+  void _addComment() {
+  final text = _commentController.text.trim();
+  if (text.isEmpty) return;
+
+  setState(() {
+    final now = DateTime.now();
+    final timeAgo = _formatTimeAgo(now);
+
+    widget.userPost.comments.add(Comment(
+      commenterImg: currentUserImg,
+      commenterName: currentUserName,
+      commenterTime: timeAgo,
+      content: text,
+    ));
+
+    // ---- THIS LINE NOW WORKS ----
+    final current = int.tryParse(widget.userPost.numcomments) ?? 0;
+    widget.userPost.numcomments = (current + 1).toString();
+
+    _commentController.clear();
+  });
+}
+
+  String _formatTimeAgo(DateTime date) {
+    final now = DateTime.now();
+    final diff = now.difference(date);
+    if (diff.inMinutes < 1) return "Just now";
+    if (diff.inHours < 1) return "${diff.inMinutes}m ago";
+    if (diff.inDays < 1) return "${diff.inHours}h ago";
+    return "${diff.inDays}d ago";
+  }
 
   Widget _userLine() => Row(
         children: [
@@ -70,7 +107,7 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
                 TextButton.icon(
                   style: TextButton.styleFrom(foregroundColor: Colors.grey),
-                  onPressed: () {},
+                  onPressed: () {},  // Already handled in UI
                   icon: const Icon(Icons.chat_bubble, size: 20),
                   label: const Text('Comment'),
                 ),
@@ -106,48 +143,41 @@ class _ProfileViewState extends State<ProfileView> {
         ],
       );
 
-  Widget _commentSpace(UserComment c) => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: const Color.fromRGBO(158, 158, 158, 1),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(c.commenterName, style: const TextStyle(fontWeight: FontWeight.bold)),
-            Text(c.commenterContent),
-          ],
-        ),
-      );
-
-  Widget _commentBtn(UserComment c) => Padding(
+  Widget _commentItem(Comment c) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(c.commenterTime),
-            const SizedBox(width: 15),
-            const Text('Like'),
-            const SizedBox(width: 15),
-            const Text('Reply'),
+            CircleAvatar(radius: 15, backgroundImage: AssetImage(c.commenterImg)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(c.commenterName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text(c.content, style: const TextStyle(fontSize: 16)),
+                  Text(c.commenterTime, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                ],
+              ),
+            ),
           ],
         ),
       );
 
-  Widget _commentLine(UserComment c) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(radius: 20, backgroundImage: AssetImage(c.commenterImg)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [_commentSpace(c), _commentBtn(c)],
-            ),
-          ),
-        ],
-      );
+  Widget _commentsList() => widget.userPost.comments.isEmpty
+      ? const Padding(
+          padding: EdgeInsets.all(20),
+          child: Text('No comments yet. Be the first!'),
+        )
+      : ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: widget.userPost.comments.length,
+          itemBuilder: (context, index) {
+            final comment = widget.userPost.comments.reversed.toList()[index];  // Newest first
+            return _commentItem(comment);
+          },
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -167,9 +197,40 @@ class _ProfileViewState extends State<ProfileView> {
           _postImage(),
           _buttons(),
           _commenters(),
-          ...userData.commentList.map(_commentLine),
+          // New: Dynamic comments list
+          _commentsList(),
+          // New: Add comment input
+          Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _commentController,
+                    decoration: const InputDecoration(
+                      hintText: 'Add a comment...',
+                      border: OutlineInputBorder(),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                    ),
+                    onSubmitted: (_) => _addComment(),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                IconButton(
+                  onPressed: _addComment,
+                  icon: const Icon(Icons.send, color: Colors.blue),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
   }
 }

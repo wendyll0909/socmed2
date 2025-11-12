@@ -53,7 +53,7 @@ class _LoginFormState extends State<LoginForm> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          "Task6_Erosido",
+          "Task7_Erosido",
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 20,
